@@ -47,12 +47,19 @@ class Scorer:
         # Only the best title tier counts, so a title listed in two tiers
         # cannot be double-counted.
         tier_name: str | None = None
-        for name, matcher, weight in self.tiers:
-            hit = matcher.first(job.title)
-            if hit:
-                tier_name = name
-                total += weight
-                reasons.append(f"title matches '{hit}' ({name})")
+        places = [("title", job.title)]
+        if job.roles_in_description:  # e.g. "Acme | Multiple roles | Remote"
+            places.append(("post", job.description))
+        for where, text in places:
+            for name, matcher, weight in self.tiers:
+                hit = matcher.first(text)
+                if hit:
+                    tier_name = name
+                    total += weight
+                    verb = "title matches" if where == "title" else "post mentions"
+                    reasons.append(f"{verb} '{hit}' ({name})")
+                    break
+            if tier_name:
                 break
 
         skills = self.skills.find(f"{job.title} {job.description}")

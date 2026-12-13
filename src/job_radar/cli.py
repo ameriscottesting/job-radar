@@ -12,7 +12,7 @@ from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
-from job_radar import digest, notify, pipeline
+from job_radar import digest, notify, onboarding, pipeline
 from job_radar.config import Config, ConfigError, load_config, parse_config
 from job_radar.http import FixtureClient, HttpClient, RequestsClient
 from job_radar.state import SeenStore
@@ -39,6 +39,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = sub.add_parser("check-config", help="validate a config file and exit")
     _config_arg(check)
+
+    add = sub.add_parser(
+        "add-company", help="add a company to your config from its careers page or job link"
+    )
+    add.add_argument("url", help="careers page, job board or job listing URL")
+    add.add_argument("--config", required=True, help="the YAML file to add the company to")
+    add.add_argument("--name", help="company name (default: worked out from the board)")
+    add.add_argument(
+        "--allow-empty", action="store_true", help="add it even if it has no open jobs right now"
+    )
+    add.add_argument("--dry-run", action="store_true", help="show the change without saving")
     return parser
 
 
@@ -66,6 +77,9 @@ def main(
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
+    if args.command == "add-company":
+        return _add_company(args, client or RequestsClient())
+
     try:
         config = _read_config(args.config, env)
     except ConfigError as exc:
@@ -73,7 +87,11 @@ def main(
         return EXIT_USAGE
 
     if args.command == "check-config":
-        print(f"Config OK: {len(config.companies)} boards, {len(config.titles_high)} top titles")
+        extra = " + Hacker News" if config.hackernews else ""
+        print(
+            f"Config OK: {len(config.companies)} boards{extra}, "
+            f"{len(config.titles_high)} top titles"
+        )
         return EXIT_OK
 
     email_settings = None
@@ -111,6 +129,48 @@ def main(
     if email_settings:
         sender(email_settings, subject, markdown, html_body)
         log.info("digest emailed")
+    return EXIT_OK
+
+
+def _add_company(args: argparse.Namespace, client: HttpClient) -> int:
+    path = Path(args.config)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        print(f"Config error: config file not found: {path}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        ref = onboarding.resolve(args.url, client)
+    except onboarding.DetectError as exc:
+        print(f"Couldn't find a job board: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+
+    name = args.name or onboarding.default_name(ref.board)
+    label = f"{name} ({ref.ats}/{ref.board})"
+    try:
+        open_jobs = onboarding.count_jobs(client, name, ref)
+    except Exception as exc:
+        print(f"Found {label}, but the board didn't answer: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    if open_jobs == 0 and not args.allow_empty:
+        print(
+            f"Found {label}, but it has no open jobs, so the board name may be wrong. "
+            "Use --allow-empty to add it anyway.",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+
+    try:
+        new_text = onboarding.add_to_config(text, name, ref)
+    except ConfigError as exc:
+        print(f"Config error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+
+    if args.dry_run:
+        print(f"Would add {label}: {open_jobs} open jobs (dry run, nothing saved)")
+        return EXIT_OK
+    path.write_text(new_text, encoding="utf-8")
+    print(f"Added {label}: {open_jobs} open jobs")
     return EXIT_OK
 
 

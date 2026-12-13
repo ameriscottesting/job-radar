@@ -23,6 +23,8 @@ class FetchError(RuntimeError):
 class HttpClient(Protocol):
     def get_json(self, url: str, params: dict[str, str] | None = None) -> Any: ...
 
+    def get_text(self, url: str) -> str: ...
+
 
 class RequestsClient:
     """Real client: timeouts, a couple of retries on transient failures."""
@@ -45,6 +47,17 @@ class RequestsClient:
         self._sleep = sleep
 
     def get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
+        response = self._get(url, params)
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise FetchError(f"{url} did not return JSON") from exc
+
+    def get_text(self, url: str) -> str:
+        """A web page's HTML, used to spot which job board a careers page embeds."""
+        return self._get(url, None).text
+
+    def _get(self, url: str, params: dict[str, str] | None):
         last_error = "unknown error"
         for attempt in range(self.retries + 1):
             try:
@@ -53,10 +66,7 @@ class RequestsClient:
                 last_error = f"network error: {exc.__class__.__name__}"
             else:
                 if response.status_code == 200:
-                    try:
-                        return response.json()
-                    except ValueError as exc:
-                        raise FetchError(f"{url} did not return JSON") from exc
+                    return response
                 last_error = f"HTTP {response.status_code}"
                 if response.status_code not in self.RETRY_STATUSES:
                     break
@@ -76,6 +86,7 @@ class FixtureClient:
         "boards-api.greenhouse.io": "greenhouse",
         "api.lever.co": "lever",
         "api.ashbyhq.com": "ashby",
+        "hn.algolia.com": "hackernews",
     }
 
     def __init__(self, directory: str | Path):
@@ -89,7 +100,12 @@ class FixtureClient:
         if ats is None:
             raise FetchError(f"no fixture host mapping for {url}")
         parts = [p for p in parsed.path.split("/") if p]
-        board = parts[-2] if ats == "greenhouse" else parts[-1]  # .../boards/<board>/jobs
+        if ats == "greenhouse":
+            board = parts[-2]  # .../boards/<board>/jobs
+        elif ats == "hackernews":
+            board = "search" if parts[-1] == "search_by_date" else f"item_{parts[-1]}"
+        else:
+            board = parts[-1]
         path = self.directory / f"{ats}_{board}.json"
         if not path.exists():
             raise FetchError(f"{url}: HTTP 404")

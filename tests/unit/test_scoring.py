@@ -99,3 +99,29 @@ class TestExclusions:
 
     def test_clean_job_is_kept(self, scorer, make_job):
         assert scorer.exclusion_reason(make_job()) is None
+
+
+class TestRolesListedInThePost:
+    def test_title_tiers_are_checked_in_the_post_when_the_title_is_generic(self, scorer, make_job):
+        job = make_job(
+            title="Multiple roles",
+            locations=(),
+            description="We're hiring a Senior SDET and a designer.",
+            roles_in_description=True,
+        )
+        score = scorer.score(job)
+        assert score.title_tier == "high"
+        assert score.reasons[0] == "post mentions 'SDET' (high)"
+
+    def test_a_real_title_always_wins_over_the_post(self, scorer, make_job):
+        job = make_job(
+            title="Software Tester",
+            locations=(),
+            description="Join our SDET guild",
+            roles_in_description=True,
+        )
+        assert scorer.score(job).title_tier == "low"
+
+    def test_ordinary_postings_never_match_titles_from_the_description(self, scorer, make_job):
+        job = make_job(title="Designer", locations=(), description="Work with our SDET team")
+        assert scorer.score(job).title_tier is None

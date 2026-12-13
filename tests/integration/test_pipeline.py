@@ -120,3 +120,40 @@ def test_min_score_filters_low_scoring_jobs(run, config):
 
     result = run(cfg=replace(config, min_score=15))
     assert [j.score for j in result.jobs] == [23.0, 21.0, 18.0]
+
+
+class TestWithHackerNews:
+    @pytest.fixture
+    def hn_config(self, config_text):
+        from job_radar.config import parse_config
+
+        return parse_config(config_text + "sources: { hackernews: true }\n")
+
+    def test_hn_posts_are_ranked_alongside_company_boards(self, run, hn_config):
+        result = run(cfg=hn_config)
+        ranked = [(j.job.company, j.job.title, j.score) for j in result.jobs]
+        # Northwind: high 10 + Python, pytest, Playwright, CI/CD 4 + Americas 4 + remote 3
+        assert ("Northwind Labs (YC S25)", "Senior QA Automation Engineer", 21.0) in ranked
+        # Bluefin: "QA Engineer" found in the post 10 + Cypress 1 + Bogotá 4
+        assert ("Bluefin", "Multiple roles", 15.0) in ranked
+        assert len(ranked) == len(EXPECTED_RANKING) + 2
+
+    def test_hn_appears_in_source_health(self, run, hn_config):
+        report = run(cfg=hn_config).sources[-1]
+        assert (report.company, report.ats, report.status, report.fetched) == (
+            "Hacker News: Who is hiring?",
+            "hackernews",
+            "ok",
+            5,
+        )
+
+    def test_hn_failure_is_reported_like_any_other_board(self, run, hn_config, fixture_client):
+        class HnDown:
+            def get_json(self, url, params=None):
+                if "algolia" in url:
+                    raise FetchError(f"{url}: HTTP 503")
+                return fixture_client.get_json(url, params)
+
+        result = run(cfg=hn_config, client=HnDown())
+        assert [s.company for s in result.failed_sources] == ["Hacker News: Who is hiring?"]
+        assert len(result.jobs) == len(EXPECTED_RANKING)

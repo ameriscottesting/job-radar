@@ -12,7 +12,7 @@ import pytest
 
 from job_radar.config import load_config
 from job_radar.http import RequestsClient
-from job_radar.sources import fetch_company
+from job_radar.sources import fetch_company, hackernews
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "config" / "example.yaml"
 COMPANIES = load_config(EXAMPLE).companies
@@ -47,3 +47,13 @@ def test_greenhouse_still_returns_descriptions(client, company):
     jobs = fetch_company(client, company)
     with_text = [j for j in jobs if len(j.description) > 200]
     assert len(with_text) > len(jobs) // 2, "most postings came back without a description"
+
+
+def test_hacker_news_latest_who_is_hiring_thread(client):
+    jobs = hackernews.fetch(client)
+    # A typical thread has 200-400 posts; well under that means parsing broke.
+    assert len(jobs) >= 50, f"only {len(jobs)} posts parsed from the latest thread"
+    with_titles = [j for j in jobs if j.title != hackernews.MULTIPLE_ROLES]
+    assert len(with_titles) >= len(jobs) // 2, "most posts lost their job title"
+    assert all(j.company for j in jobs)
+    assert any(j.remote for j in jobs)

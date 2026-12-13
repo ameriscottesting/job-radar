@@ -56,6 +56,24 @@ MUTANTS = [
         "        return EXIT_ALL_SOURCES_FAILED",
         "        seen.save()\n        return EXIT_ALL_SOURCES_FAILED",
     ),
+    (
+        "HN 'not remote' posts counted as remote",
+        "sources/hackernews.py",
+        "and not _NOT_REMOTE.search(header)",
+        "",
+    ),
+    (
+        "Roles listed in an HN post body ignored",
+        "scoring.py",
+        "        if job.roles_in_description:",
+        "        if False:",
+    ),
+    (
+        "add-company writes a config without validating it",
+        "onboarding.py",
+        "    parse_config(new_text)  # raises",
+        "    # parse_config(new_text)  # raises",
+    ),
 ]
 
 

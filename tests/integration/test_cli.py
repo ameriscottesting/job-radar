@@ -6,7 +6,7 @@ import logging
 import pytest
 
 from job_radar.cli import EXIT_ALL_SOURCES_FAILED, EXIT_OK, EXIT_USAGE, main
-from job_radar.http import FetchError
+from job_radar.http import FetchError, FixtureClient
 from tests_support import FIXTURES
 
 EMAIL_ENV = {
@@ -140,3 +140,79 @@ def test_logs_contain_counts_but_never_job_titles(run_cli, caplog):
     assert "Acme (greenhouse): ok, 6 jobs" in caplog.text
     for title in ("Senior QA Automation Engineer", "SDET", "Quality Engineer, AI Products"):
         assert title not in caplog.text
+
+
+class TestAddCompany:
+    """`job-radar add-company`, with the fixture boards standing in for the web."""
+
+    class Client(FixtureClient):
+        PAGE = "https://acme.example/careers"
+
+        def get_text(self, url):
+            if url != self.PAGE:
+                raise FetchError(f"{url}: HTTP 404")
+            return '<a href="https://jobs.lever.co/globex">Jobs</a>'
+
+    @pytest.fixture
+    def search(self, tmp_path):
+        path = tmp_path / "search.yaml"
+        path.write_text(
+            "companies:\n  - { name: Acme, ats: greenhouse, board: acme }\n"
+            "titles:\n  high: [SDET]\n",
+            encoding="utf-8",
+        )
+        return path
+
+    def add(self, search, *args):
+        return main(
+            ["add-company", *args, "--config", str(search)], env={}, client=self.Client(FIXTURES)
+        )
+
+    def test_adds_a_board_from_a_job_link(self, search, capsys):
+        assert self.add(search, "https://jobs.ashbyhq.com/initech/f00d-0001") == EXIT_OK
+        assert "Added Initech (ashby/initech): 2 open jobs" in capsys.readouterr().out
+        assert "  - { name: Initech, ats: ashby, board: initech }\n" in search.read_text()
+
+    def test_finds_the_board_behind_a_company_careers_page(self, search, capsys):
+        assert self.add(search, "https://acme.example/careers", "--name", "Globex Corp") == 0
+        assert "Added Globex Corp (lever/globex): 3 open jobs" in capsys.readouterr().out
+
+    def test_dry_run_changes_nothing(self, search, capsys):
+        before = search.read_text()
+        assert self.add(search, "https://jobs.lever.co/globex", "--dry-run") == EXIT_OK
+        assert "Would add Globex" in capsys.readouterr().out
+        assert search.read_text() == before
+
+    def test_board_that_does_not_answer_is_not_added(self, search, capsys):
+        before = search.read_text()
+        assert self.add(search, "https://jobs.lever.co/nobody") == EXIT_USAGE
+        assert "didn't answer" in capsys.readouterr().err
+        assert search.read_text() == before
+
+    def test_empty_board_needs_allow_empty(self, search, tmp_path, capsys, monkeypatch):
+        monkeypatch.setattr("job_radar.onboarding.count_jobs", lambda *a: 0)
+        assert self.add(search, "https://jobs.lever.co/globex") == EXIT_USAGE
+        assert "no open jobs" in capsys.readouterr().err
+        assert self.add(search, "https://jobs.lever.co/globex", "--allow-empty") == EXIT_OK
+
+    def test_already_listed_board_is_refused(self, search, capsys):
+        assert self.add(search, "https://boards.greenhouse.io/acme") == EXIT_USAGE
+        assert "listed twice" in capsys.readouterr().err
+
+    def test_page_without_a_board(self, search, capsys):
+        assert self.add(search, "https://unknown.example/jobs") == EXIT_USAGE
+        assert "Couldn't find a job board" in capsys.readouterr().err
+
+    def test_missing_config_file(self, tmp_path, capsys):
+        code = main(
+            [
+                "add-company",
+                "https://jobs.lever.co/globex",
+                "--config",
+                str(tmp_path / "nope.yaml"),
+            ],
+            env={},
+            client=self.Client(FIXTURES),
+        )
+        assert code == EXIT_USAGE
+        assert "not found" in capsys.readouterr().err

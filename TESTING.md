@@ -9,11 +9,11 @@ more on one question: **will a failure be loud?**
 
 | Layer | Tests | Runs | What it protects |
 |---|---|---|---|
-| **Unit** (`tests/unit`) | 125 | every push | Matching, scoring, config validation, de-duplication, state, rendering, HTTP retries, email |
-| **Contract** (`tests/contract`) | 29 | every push | Each ATS parser against a saved response: field mapping, edge cases, and *raising* on an unexpected format |
-| **Integration** (`tests/integration`) | 20 | every push | The whole pipeline and CLI against three fixture boards: ranking, exit codes, files written, privacy of logs |
-| **Live** (`tests/live`) | 11 | daily, scheduled | The real Greenhouse, Lever and Ashby APIs still answer in the shape the parsers expect |
-| **Mutation smoke** (`scripts/mutation_smoke.py`) | 7 mutants | every push | The suite actually catches the bugs it claims to |
+| **Unit** (`tests/unit`) | 171 | every push | Matching, scoring, config validation, de-duplication, state, rendering, HTTP retries, email, careers-URL detection and config editing |
+| **Contract** (`tests/contract`) | 71 | every push | Each source's parser against a saved response: field mapping, edge cases, and *raising* on an unexpected format |
+| **Integration** (`tests/integration`) | 31 | every push | The whole pipeline and CLI against fixture boards: ranking, exit codes, files written, `add-company`, privacy of logs |
+| **Live** (`tests/live`) | 12 | daily, scheduled | The real Greenhouse, Lever, Ashby and Hacker News APIs still answer in the shape the parsers expect |
+| **Mutation smoke** (`scripts/mutation_smoke.py`) | 10 mutants | every push | The suite actually catches the bugs it claims to |
 
 All but the live tests are offline and deterministic: no network, no clock
 (the date is injected), no sleeps (retry backoff is injected), and they run in
@@ -33,7 +33,11 @@ failures below, and each one now has a test that would fail if it came back.
 | Wrong data types from an API | Lever's `categories.location` is a string, not a list | `test_location_is_a_string_and_all_locations_are_used` |
 | One bad board breaks the run | An exception in one fetcher | `test_broken_boards_are_reported_and_the_rest_still_work`, `test_an_unexpected_crash_in_one_board_is_contained` |
 | Every board down, digest says "nothing new" | Network outage looks like a quiet day | `test_all_boards_failing_exits_2_without_saving_state_or_emailing` |
-| Config typos fail silently | `ats: greenhose` | 20 parametrised cases in `test_config.py`, each checking the error message a user would see |
+| Config typos fail silently | `ats: greenhose` | 23 parametrised cases in `test_config.py`, each checking the error message a user would see |
+| Free-text posts misread | HN headers come in any order: `Qualcomm \| Canada \| Full Time \| Engineer` | 19 field-classification cases and 6 remote-detection cases in `test_hackernews_contract.py`, modelled on the shapes seen in a real thread |
+| "Not remote" read as remote | `ONSITE (in person, not remote)` | `test_remote_detection`, plus a mutant that removes the negation check |
+| Roles hidden in the post body are missed | `Acme \| Multiple roles \| Remote` | `TestRolesListedInThePost` and the HN pipeline test |
+| `add-company` corrupts a hand-edited config | Comments lost, or a duplicate board written | `TestAddToConfig` checks the exact text written, and the result is re-validated before saving |
 | HTML injection in the email | A job title containing `<script>` or a `javascript:` link | `TestHtml` in `test_digest.py` |
 | Private search leaks through public CI logs | Job titles printed in a public Actions log | `test_logs_contain_counts_but_never_job_titles` |
 | Corrupt state file stops the digest | Half-written `seen.json` | `test_corrupt_file_is_ignored_with_a_warning`; writes are atomic |
@@ -41,9 +45,11 @@ failures below, and each one now has a test that would fail if it came back.
 ## About the fixtures
 
 The fixture responses in `tests/fixtures` are small, hand-built files that
-follow each ATS's documented format, with awkward cases planted on purpose:
+follow each source's documented format, with awkward cases planted on purpose:
 duplicated roles in two cities, escaped HTML, unlisted postings, missing
-fields, accented place names, and postings that should be excluded.
+fields, accented place names, and postings that should be excluded. The
+Hacker News posts are invented companies, written to match the header styles
+found in a real thread, so no real person's post is copied into the repo.
 `tests/fixtures/demo.yaml` is the search they are scored against.
 
 Because they're hand-built, they could drift from reality. Two things guard
@@ -61,7 +67,7 @@ diff rather than a mystery number.
 ## Mutation smoke test
 
 Coverage shows which lines ran, not whether a test would notice them being
-wrong. `scripts/mutation_smoke.py` puts seven known bugs back into a copy of
+wrong. `scripts/mutation_smoke.py` puts ten known bugs back into a copy of
 the code, one at a time, and checks the suite fails for each. A mutant that
 survives means a test is missing. (The script was itself checked by giving it
 a no-op "mutation", which correctly survives.)

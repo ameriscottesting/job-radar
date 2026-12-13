@@ -21,6 +21,9 @@ class Job:
     description: str = ""  # plain text, HTML already stripped
     posted_at: datetime | None = None
     salary: str | None = None
+    # True when the posting lists its roles in the body rather than the title,
+    # as many Hacker News posts do ("Acme | Multiple roles | Remote").
+    roles_in_description: bool = False
 
     @property
     def uid(self) -> str:

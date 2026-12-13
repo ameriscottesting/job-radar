@@ -51,6 +51,7 @@ class Config:
     min_score: float = 0
     require_title_match: bool = True
     max_digest_jobs: int = 25
+    hackernews: bool = False  # include the monthly HN "Who is hiring?" thread
 
 
 def load_config(path: str | Path) -> Config:
@@ -72,7 +73,14 @@ def parse_config(text: str) -> Config:
 
 
 def _build(data: dict[str, Any]) -> Config:
-    companies = _companies(data.get("companies"))
+    sources = _mapping(data, "sources")
+    unknown = set(sources) - {"hackernews"}
+    if unknown:
+        raise ConfigError(f"sources.{sorted(unknown)[0]} is not a known source (try: hackernews)")
+    hackernews = sources.get("hackernews", False)
+    if not isinstance(hackernews, bool):
+        raise ConfigError("sources.hackernews must be true or false")
+    companies = _companies(data.get("companies"), allow_empty=hackernews)
 
     titles = _mapping(data, "titles")
     high = _terms(titles, "high", "titles.high")
@@ -108,12 +116,15 @@ def _build(data: dict[str, Any]) -> Config:
         min_score=float(min_score),
         require_title_match=require,
         max_digest_jobs=max_jobs,
+        hackernews=hackernews,
     )
 
 
-def _companies(raw: Any) -> tuple[CompanyConfig, ...]:
-    if not isinstance(raw, list) or not raw:
-        raise ConfigError("companies must be a non-empty list")
+def _companies(raw: Any, allow_empty: bool = False) -> tuple[CompanyConfig, ...]:
+    if raw is None and allow_empty:
+        return ()
+    if not isinstance(raw, list) or (not raw and not allow_empty):
+        raise ConfigError("companies must be a non-empty list (or turn on sources.hackernews)")
     result: list[CompanyConfig] = []
     seen: set[tuple[str, str]] = set()
     for index, item in enumerate(raw, start=1):

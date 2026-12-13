@@ -12,7 +12,7 @@ from collections.abc import Callable
 from job_radar.config import CompanyConfig
 from job_radar.http import HttpClient
 from job_radar.models import Job
-from job_radar.sources import ashby, greenhouse, lever
+from job_radar.sources import ashby, greenhouse, hackernews, lever
 from job_radar.sources.base import SchemaError
 
 Fetcher = Callable[[HttpClient, str, str], list[Job]]
@@ -28,4 +28,4 @@ def fetch_company(client: HttpClient, company: CompanyConfig) -> list[Job]:
     return FETCHERS[company.ats](client, company.name, company.board)
 
 
-__all__ = ["FETCHERS", "SchemaError", "fetch_company"]
+__all__ = ["FETCHERS", "SchemaError", "fetch_company", "hackernews"]

@@ -100,3 +100,10 @@ class TestFixtureClient:
     def test_unknown_host_is_rejected(self, fixture_client):
         with pytest.raises(FetchError, match="no fixture host"):
             fixture_client.get_json("https://example.com/jobs")
+
+
+def test_get_text_returns_the_page_body():
+    response = FakeResponse()
+    response.text = "<html>jobs</html>"
+    client, _, _ = client_with(response)
+    assert client.get_text("https://acme.example/careers") == "<html>jobs</html>"

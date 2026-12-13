@@ -1,0 +1,28 @@
+{
+  "hits": [
+    {
+      "objectID": "39000001",
+      "title": "Ask HN: Who is hiring? (November 2026)",
+      "author": "whoishiring",
+      "created_at": "2026-11-02T16:01:37Z",
+      "num_comments": 374
+    },
+    {
+      "objectID": "40000002",
+      "title": "Ask HN: Who wants to be hired? (December 2026)",
+      "author": "whoishiring",
+      "created_at": "2026-12-01T16:01:40Z",
+      "num_comments": 852
+    },
+    {
+      "objectID": "40000001",
+      "title": "Ask HN: Who is hiring? (December 2026)",
+      "author": "whoishiring",
+      "created_at": "2026-12-01T16:01:40Z",
+      "num_comments": 362
+    }
+  ],
+  "nbHits": 3,
+  "page": 0,
+  "hitsPerPage": 10
+}

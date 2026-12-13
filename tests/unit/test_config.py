@@ -101,6 +101,36 @@ def test_invalid_configs_fail_with_a_clear_message(text, message):
         parse_config(text)
 
 
+def test_hackernews_source_is_off_by_default():
+    assert parse_config(MINIMAL).hackernews is False
+
+
+def test_hackernews_alone_is_a_valid_search():
+    config = parse_config("sources: { hackernews: true }\ntitles: { high: [SDET] }\n")
+    assert config.hackernews is True
+    assert config.companies == ()
+
+
+def test_hackernews_can_be_combined_with_companies():
+    config = parse_config(MINIMAL + "sources: { hackernews: true }\n")
+    assert config.hackernews is True
+    assert len(config.companies) == 1
+
+
+@pytest.mark.parametrize(
+    ("sources", "message"),
+    [
+        ("{ hackernews: yes please }", "sources.hackernews must be true or false"),
+        ("{ wellfound: true }", "sources.wellfound is not a known source"),
+        ("{ hackernews: false }", "companies must be a non-empty list"),
+    ],
+)
+def test_invalid_sources(sources, message):
+    text = "sources: " + sources + "\ntitles: { high: [SDET] }\n"
+    with pytest.raises(ConfigError, match=message):
+        parse_config(text)
+
+
 def test_missing_file(tmp_path):
     with pytest.raises(ConfigError, match="not found"):
         load_config(tmp_path / "nope.yaml")

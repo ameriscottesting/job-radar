@@ -1,6 +1,6 @@
 name: Live board check
 
-# Calls the real Greenhouse, Lever and Ashby APIs for every board in
+# Calls the real Greenhouse, Lever, Ashby and Hacker News APIs for every board in
 # config/example.yaml. If an ATS changes its response format, or a company
 # moves to another ATS, this goes red and GitHub emails you about the failure.
 

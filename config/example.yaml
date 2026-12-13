@@ -7,6 +7,12 @@
 #
 # Check it with:  job-radar check-config --config my-search.yaml
 
+sources:
+  # The monthly Hacker News "Ask HN: Who is hiring?" thread: hundreds of
+  # posts, mostly from startups, many of them remote.
+  hackernews: true
+
+# Add companies with:  job-radar add-company <careers page or job link> --config my-search.yaml
 companies:
   # board = the slug in the company's careers URL:
   #   boards.greenhouse.io/<board>  -> ats: greenhouse
