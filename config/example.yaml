@@ -19,7 +19,7 @@ companies:
   - { name: Databricks, ats: greenhouse, board: databricks }
   - { name: Palantir,   ats: lever,      board: palantir }
   - { name: OpenAI,     ats: ashby,      board: openai }
-  - { name: Anthropic,  ats: ashby,      board: anthropic }
+  - { name: Anthropic,  ats: greenhouse, board: anthropic }
   - { name: Ramp,       ats: ashby,      board: ramp }
   - { name: Notion,     ats: ashby,      board: notion }
 
