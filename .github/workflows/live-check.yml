@@ -1,0 +1,25 @@
+name: Live board check
+
+# Calls the real Greenhouse, Lever and Ashby APIs for every board in
+# config/example.yaml. If an ATS changes its response format, or a company
+# moves to another ATS, this goes red and GitHub emails you about the failure.
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # daily, 06:17 in Bogotá
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest tests/live --run-live -v

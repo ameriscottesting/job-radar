@@ -1,0 +1,100 @@
+# job-radar search configuration.
+#
+# Copy this file, change it to suit your search, then either:
+#   - run locally:   job-radar run --config my-search.yaml
+#   - run in CI:     paste the whole file into a repository secret named
+#                    JOB_RADAR_CONFIG, so your search stays private.
+#
+# Check it with:  job-radar check-config --config my-search.yaml
+
+companies:
+  # board = the slug in the company's careers URL:
+  #   boards.greenhouse.io/<board>  -> ats: greenhouse
+  #   jobs.lever.co/<board>         -> ats: lever
+  #   jobs.ashbyhq.com/<board>      -> ats: ashby
+  - { name: Stripe,     ats: greenhouse, board: stripe }
+  - { name: Airbnb,     ats: greenhouse, board: airbnb }
+  - { name: Figma,      ats: greenhouse, board: figma }
+  - { name: Discord,    ats: greenhouse, board: discord }
+  - { name: Databricks, ats: greenhouse, board: databricks }
+  - { name: Palantir,   ats: lever,      board: palantir }
+  - { name: OpenAI,     ats: ashby,      board: openai }
+  - { name: Anthropic,  ats: ashby,      board: anthropic }
+  - { name: Ramp,       ats: ashby,      board: ramp }
+  - { name: Notion,     ats: ashby,      board: notion }
+
+# Job titles, matched as whole words in the title only.
+# Only the best tier that matches counts.
+titles:
+  high:
+    - SDET
+    - Software Development Engineer in Test
+    - Software Engineer in Test
+    - QA Engineer
+    - QA Automation Engineer
+    - Quality Engineer
+    - Test Automation Engineer
+  medium:
+    - QA Lead
+    - QA Analyst
+    - Test Engineer
+    - Quality Assurance
+    - Automation Engineer
+  low:
+    - Software Tester
+    - Release Engineer
+
+# Skills, matched as whole words in the title and description.
+skills:
+  - Python
+  - pytest
+  - Playwright
+  - Cypress
+  - Selenium
+  - Postman
+  - API testing
+  - REST
+  - CI/CD
+  - GitHub Actions
+  - TypeScript
+  - JavaScript
+  - SQL
+  - Claude
+  - LLM
+
+locations:
+  # Any of these in a job's location earns the preferred-location weight.
+  # Accents don't matter: "Bogota" matches "Bogotá".
+  preferred:
+    - Colombia
+    - Bogotá
+    - LATAM
+    - Latin America
+    - South America
+    - Americas
+
+exclude:
+  title:            # drop the job if its TITLE contains any of these
+    - Sales
+    - Account Executive
+    - Partner
+    - Recruiter
+    - Intern
+  text:             # drop the job if the title OR description contains any of these
+    - security clearance
+    - US citizenship is required
+    - must reside in the United States
+    - must be located in the United States
+
+weights:            # all optional; these are the defaults
+  title_high: 10
+  title_medium: 6
+  title_low: 2
+  skill: 1
+  skill_cap: 8
+  preferred_location: 4
+  remote: 3
+
+require_title_match: true   # ignore jobs whose title matches none of the tiers
+min_score: 10
+max_digest_jobs: 25

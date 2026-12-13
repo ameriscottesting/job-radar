@@ -1,0 +1,90 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Senior QA Automation Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1001",
+      "location": {
+        "name": "Remote - LATAM"
+      },
+      "updated_at": "2026-12-10T09:00:00-05:00",
+      "first_published": "2026-12-09T09:00:00-05:00",
+      "content": "&lt;h2&gt;About the role&lt;/h2&gt;&lt;p&gt;Build our test automation with &lt;strong&gt;Python&lt;/strong&gt;, pytest and Playwright.&amp;nbsp;You will own CI/CD quality gates.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;API testing with Postman&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 1,
+          "name": "Engineering"
+        }
+      ],
+      "offices": [
+        {
+          "id": 9,
+          "name": "Remote"
+        }
+      ]
+    },
+    {
+      "id": 1002,
+      "title": "Senior QA Automation Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1002",
+      "location": {
+        "name": "New York, NY"
+      },
+      "updated_at": "2026-12-10T09:00:00-05:00",
+      "content": "&lt;p&gt;Python and pytest.&lt;/p&gt;",
+      "departments": [],
+      "offices": []
+    },
+    {
+      "id": 1003,
+      "title": "Partner Development Manager",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1003",
+      "location": {
+        "name": "Remote"
+      },
+      "updated_at": "2026-12-08T09:00:00Z",
+      "content": "&lt;p&gt;Grow our partner ecosystem.&lt;/p&gt;"
+    },
+    {
+      "id": 1004,
+      "title": "Account Executive, LATAM",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1004",
+      "location": {
+        "name": "Bogotá, Colombia"
+      },
+      "updated_at": "2026-12-08T09:00:00Z",
+      "content": "&lt;p&gt;Sell things.&lt;/p&gt;"
+    },
+    {
+      "id": 1005,
+      "title": "Software Engineer, Email Platform",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1005",
+      "location": {
+        "name": "San Francisco, CA"
+      },
+      "updated_at": "2026-12-08T09:00:00Z",
+      "content": "&lt;p&gt;We maintain email delivery in JavaScript.&lt;/p&gt;"
+    },
+    {
+      "id": 1006,
+      "title": "QA Engineer, Payments",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1006",
+      "location": {
+        "name": "San Francisco, CA; New York, NY"
+      },
+      "updated_at": "2026-12-08T09:00:00Z",
+      "content": "&lt;p&gt;Selenium experience. Candidates must reside in the United States.&lt;/p&gt;"
+    },
+    {
+      "id": 1007,
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1007",
+      "location": {
+        "name": "Remote"
+      },
+      "content": ""
+    }
+  ],
+  "meta": {
+    "total": 7
+  }
+}

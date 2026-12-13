@@ -1,0 +1,56 @@
+name: Daily digest
+
+# Runs your real search and emails you the digest.
+#
+# Repository secrets used (Settings > Secrets and variables > Actions):
+#   JOB_RADAR_CONFIG  the full text of your search YAML (keeps it private)
+#   SMTP_HOST         e.g. smtp.gmail.com
+#   SMTP_USER         the address you send from
+#   SMTP_PASSWORD     for Gmail, an app password (needs 2-step verification)
+#   DIGEST_TO         where the digest goes
+# Optional: SMTP_PORT (default 465, SSL).
+#
+# Nothing about the jobs is written to the log or uploaded as an artifact,
+# because both are visible to anyone on a public repository.
+
+on:
+  schedule:
+    - cron: "47 11 * * *"   # daily, 06:47 in Bogotá
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+
+      # Remembers which jobs you've already been sent. Each run restores the
+      # newest saved copy and saves an updated one.
+      - name: Restore seen jobs
+        uses: actions/cache@v4
+        with:
+          path: .job-radar
+          key: seen-jobs-${{ github.run_id }}
+          restore-keys: seen-jobs-
+
+      - name: Run search and email digest
+        env:
+          JOB_RADAR_CONFIG: ${{ secrets.JOB_RADAR_CONFIG }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+        run: job-radar run --email --state .job-radar/seen.json --out out

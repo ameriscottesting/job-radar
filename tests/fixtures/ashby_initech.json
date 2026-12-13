@@ -1,0 +1,52 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "f00d-0001",
+      "title": "Quality Engineer, AI Products",
+      "department": "Engineering",
+      "team": "Quality",
+      "employmentType": "FullTime",
+      "location": "Remote - Americas",
+      "secondaryLocations": [],
+      "publishedAt": "2026-12-01T15:00:00.000+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "jobUrl": "https://jobs.ashbyhq.com/initech/f00d-0001",
+      "applyUrl": "https://jobs.ashbyhq.com/initech/f00d-0001/application",
+      "descriptionPlain": "Evaluate LLM features using Python and Claude. Build API testing suites.",
+      "descriptionHtml": "<p>Evaluate LLM features using Python and Claude. Build API testing suites.</p>",
+      "compensation": {
+        "compensationTierSummary": "$120K – $150K",
+        "summaryComponents": []
+      }
+    },
+    {
+      "id": "f00d-0002",
+      "title": "QA Engineer (internal)",
+      "location": "Remote",
+      "isListed": false,
+      "isRemote": true,
+      "jobUrl": "https://jobs.ashbyhq.com/initech/f00d-0002",
+      "descriptionPlain": "Hidden."
+    },
+    {
+      "id": "f00d-0003",
+      "title": "Software Tester",
+      "location": "London",
+      "secondaryLocations": [
+        {
+          "location": "Edinburgh",
+          "address": {}
+        }
+      ],
+      "publishedAt": "2026-11-20T10:00:00Z",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "jobUrl": "https://jobs.ashbyhq.com/initech/f00d-0003",
+      "descriptionHtml": "<p>Exploratory testing &amp; Jira.</p>"
+    }
+  ]
+}

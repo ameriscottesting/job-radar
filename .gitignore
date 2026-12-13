@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+test-results.xml
+
+# Local runs: your results, seen-jobs state and personal search config
+out/
+demo-out/
+.job-radar/
+recorded/
+my-search.yaml
+*.local.yaml
+.env

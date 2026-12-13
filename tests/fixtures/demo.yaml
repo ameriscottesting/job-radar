@@ -1,0 +1,17 @@
+# Search used by the tests and the offline demo (job-radar run --fixtures tests/fixtures).
+# The boards below are fictional; their responses live next to this file.
+companies:
+  - { name: Acme,    ats: greenhouse, board: acme }
+  - { name: Globex,  ats: lever,      board: globex }
+  - { name: Initech, ats: ashby,      board: initech }
+titles:
+  high: [SDET, QA Engineer, QA Automation Engineer, Quality Engineer]
+  medium: [Test Engineer, QA Lead]
+  low: [Software Tester]
+skills: [Python, pytest, Playwright, Cypress, Postman, API testing, CI/CD,
+         GitHub Actions, SQL, Claude, LLM, Java]
+locations:
+  preferred: [Colombia, Bogotá, LATAM, Americas]
+exclude:
+  title: [Partner, Account Executive, Sales]
+  text: [must reside in the United States]

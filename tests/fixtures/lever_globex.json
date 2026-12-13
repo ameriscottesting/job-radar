@@ -1,0 +1,55 @@
+[
+  {
+    "id": "a1b2c3d4-0001",
+    "text": "SDET",
+    "hostedUrl": "https://jobs.lever.co/globex/a1b2c3d4-0001",
+    "applyUrl": "https://jobs.lever.co/globex/a1b2c3d4-0001/apply",
+    "categories": {
+      "commitment": "Full-time",
+      "department": "Engineering",
+      "team": "Quality",
+      "location": "Bogotá, Colombia",
+      "allLocations": [
+        "Bogotá, Colombia",
+        "Medellín, Colombia"
+      ]
+    },
+    "workplaceType": "hybrid",
+    "createdAt": 1765200000000,
+    "descriptionPlain": "Join our quality team.",
+    "description": "<div>Join our quality team.</div>",
+    "lists": [
+      {
+        "text": "Requirements",
+        "content": "<li>Cypress or Playwright</li><li>CI/CD pipelines</li>"
+      }
+    ],
+    "additionalPlain": "We use GitHub Actions.",
+    "additional": "<div>We use GitHub Actions.</div>"
+  },
+  {
+    "id": "a1b2c3d4-0002",
+    "text": "Test Engineer",
+    "hostedUrl": "https://jobs.lever.co/globex/a1b2c3d4-0002",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Remote"
+    },
+    "workplaceType": "remote",
+    "createdAt": 1765100000000,
+    "descriptionPlain": "",
+    "description": "<p>Manual and exploratory <b>testing</b> with SQL.</p>",
+    "lists": []
+  },
+  {
+    "id": "a1b2c3d4-0003",
+    "text": "Marketing Manager",
+    "hostedUrl": "https://jobs.lever.co/globex/a1b2c3d4-0003",
+    "categories": {
+      "location": "London"
+    },
+    "workplaceType": "on-site",
+    "createdAt": 1765000000000,
+    "descriptionPlain": "Brand work."
+  }
+]
